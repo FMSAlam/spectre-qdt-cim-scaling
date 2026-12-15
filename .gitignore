@@ -1,0 +1,18 @@
+# Cadence / Spectre simulation artifacts
+*.raw/
+*.ahdlSimDB/
+psf/
+*.log
+*.ic
+*.fc
+*.out
+*.err
+*.mt0
+*.st0
+*.tr0
+
+# Python & OS
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
