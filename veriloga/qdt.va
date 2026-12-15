@@ -1,0 +1,34 @@
+`include "disciplines.vams"
+
+module qdt_nmos (d, g, s);
+    inout d, g, s;
+    electrical d, g, s;
+
+    //Parameters
+    parameter real Kn = 45e-6;
+    parameter real Vth0 = 0.25;
+    parameter real dVth = 0;
+
+    real Vgs, Vds, Vth, Vov, Vdsat, Ids;
+
+    analog begin
+        Vgs = V(g, s);
+        Vds = V(d, s);
+
+        Vth = Vth0 + dVth;
+        Vov = Vgs - Vth;
+
+        if (Vov <= 0) begin
+            Ids = 0;
+        end else begin
+            Vdsat = Vov;
+            if (Vds < Vdsat) begin
+                Ids = Kn * (Vov * Vds - 0.5 * Vds * Vds);
+            end else begin
+                Ids = 0.5 * Kn * Vov * Vov;
+            end
+        end
+
+        I(d, s) <+ Ids;
+    end
+endmodule

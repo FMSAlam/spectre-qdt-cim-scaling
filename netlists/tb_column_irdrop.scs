@@ -1,0 +1,87 @@
+simulator lang=spectre
+global 0
+
+include "qdt_cell.scs"
+
+parameters rwire=10.0 col_va=0.55 vin_c=0.100
+
+subckt col16 (vref vgate vin bl_bot bl_top)
+    X1  (vref vgate vin n1)     qdt_cell va=col_va
+    X2  (vref vgate vin n2)     qdt_cell va=col_va
+    X3  (vref vgate vin n3)     qdt_cell va=col_va
+    X4  (vref vgate vin n4)     qdt_cell va=col_va
+    X5  (vref vgate vin n5)     qdt_cell va=col_va
+    X6  (vref vgate vin n6)     qdt_cell va=col_va
+    X7  (vref vgate vin n7)     qdt_cell va=col_va
+    X8  (vref vgate vin n8)     qdt_cell va=col_va
+    X9  (vref vgate vin n9)     qdt_cell va=col_va
+    X10 (vref vgate vin n10)    qdt_cell va=col_va
+    X11 (vref vgate vin n11)    qdt_cell va=col_va
+    X12 (vref vgate vin n12)    qdt_cell va=col_va
+    X13 (vref vgate vin n13)    qdt_cell va=col_va
+    X14 (vref vgate vin n14)    qdt_cell va=col_va
+    X15 (vref vgate vin n15)    qdt_cell va=col_va
+    X16 (vref vgate vin bl_top) qdt_cell va=col_va
+
+    Rw1  (n1 bl_bot)  resistor r=rwire
+    Rw2  (n2 n1)      resistor r=rwire
+    Rw3  (n3 n2)      resistor r=rwire
+    Rw4  (n4 n3)      resistor r=rwire
+    Rw5  (n5 n4)      resistor r=rwire
+    Rw6  (n6 n5)      resistor r=rwire
+    Rw7  (n7 n6)      resistor r=rwire
+    Rw8  (n8 n7)      resistor r=rwire
+    Rw9  (n9 n8)      resistor r=rwire
+    Rw10 (n10 n9)     resistor r=rwire
+    Rw11 (n11 n10)    resistor r=rwire
+    Rw12 (n12 n11)    resistor r=rwire
+    Rw13 (n13 n12)    resistor r=rwire
+    Rw14 (n14 n13)    resistor r=rwire
+    Rw15 (n15 n14)    resistor r=rwire
+    Rw16 (bl_top n15) resistor r=rwire
+ends col16
+
+subckt col64 (vref vgate vin bl_bot bl_top)
+    S1 (vref vgate vin bl_bot m1) col16
+    S2 (vref vgate vin m1 m2)     col16
+    S3 (vref vgate vin m2 m3)     col16
+    S4 (vref vgate vin m3 bl_top) col16
+ends col64
+
+subckt col256 (vref vgate vin bl_bot bl_top)
+    Q1 (vref vgate vin bl_bot k1) col64
+    Q2 (vref vgate vin k1 k2)     col64
+    Q3 (vref vgate vin k2 k3)     col64
+    Q4 (vref vgate vin k3 bl_top) col64
+ends col256
+
+Vref_c  (vref_c 0)  vsource type=dc dc=1.0
+Vgate_c (vgate_c 0) vsource type=dc dc=1.0
+Vin_c   (vin_c 0)   vsource type=dc dc=vin_c
+
+Vprb_col16  (bl16_0 0)  vsource type=dc dc=0
+Xcol16      (vref_c vgate_c vin_c bl16_0 bl16_top) col16
+
+Vprb_col32  (bl32_0 0)  vsource type=dc dc=0
+Xcol32a     (vref_c vgate_c vin_c bl32_0 bl32_mid)   col16
+Xcol32b     (vref_c vgate_c vin_c bl32_mid bl32_top) col16
+
+Vprb_col64  (bl64_0 0)  vsource type=dc dc=0
+Xcol64      (vref_c vgate_c vin_c bl64_0 bl64_top) col64
+
+Vprb_col128 (bl128_0 0) vsource type=dc dc=0
+Xcol128a    (vref_c vgate_c vin_c bl128_0 bl128_mid)   col64
+Xcol128b    (vref_c vgate_c vin_c bl128_mid bl128_top) col64
+
+Vprb_col256 (bl256_0 0) vsource type=dc dc=0
+Xcol256     (vref_c vgate_c vin_c bl256_0 bl256_top) col256
+
+Vprb_col512 (bl512_0 0) vsource type=dc dc=0
+Xcol512a    (vref_c vgate_c vin_c bl512_0 bl512_mid)   col256
+Xcol512b    (vref_c vgate_c vin_c bl512_mid bl512_top) col256
+
+saveOptions options rawfmt=psfascii
+save Vprb_col16:p bl16_top Vprb_col32:p bl32_top Vprb_col64:p bl64_top
+save Vprb_col128:p bl128_top Vprb_col256:p bl256_top Vprb_col512:p bl512_top
+
+dc_col dc

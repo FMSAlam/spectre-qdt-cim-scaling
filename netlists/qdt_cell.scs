@@ -1,0 +1,12 @@
+ahdl_include "qdt.va"
+simOptions options reltol=1e-6 abstol=1e-15 vabstol=1e-9
+
+parameters vth0=0.25 kn0=45e-6 r0=200.0 kn1=100*kn0
+parameters mc_vth1=0.0 mc_vth2=0.0 mc_kn1=0.0 mc_kn2=0.0 mc_r0=0.0
+
+subckt qdt_cell (vref vgate vin bl)
+    parameters va=0.45
+    T1 (vref vgate nodeA) qdt_nmos Kn=kn1+mc_kn1 Vth0=vth0 dVth=0.5*(1.0-va)-vth0-va/(kn1*r0*(1.0-va))+mc_vth1
+    R0 (nodeA 0) resistor r=r0+mc_r0
+    T2 (vin nodeA bl) qdt_nmos Kn=kn0+mc_kn2 Vth0=vth0 dVth=mc_vth2
+ends qdt_cell
