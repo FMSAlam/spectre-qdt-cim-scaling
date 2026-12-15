@@ -8,6 +8,7 @@ Cadence Spectre netlists and behavioral Verilog-A model for DC sweep, Monte Carl
 veriloga/
   qdt.va
 netlists/
+  qdt_cell.scs
   tb_single_cell.scs
   tb_column_irdrop.scs
 scripts/
